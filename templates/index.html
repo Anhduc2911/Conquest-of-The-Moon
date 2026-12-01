@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SAE1-lunarnavigator: lunar landing site exploration concept with NASA data references.">
+  <title>SAE1-lunarnavigator | Lunar Landing Site Navigator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body>
+  <div class="starfield" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="#home"><span class="brand-mark">S</span><span>SAE1-lunarnavigator</span></a>
+    <nav>
+      <a href="#navigator" data-i18n="navNavigator">Navigator</a>
+      <a href="#guide" data-i18n="navGuide">Hướng dẫn</a>
+      <a href="#sources" data-i18n="navSources">Nguồn dữ liệu</a>
+    </nav>
+    <div class="top-actions">
+      <button id="langToggle" class="small-btn" type="button" aria-label="Switch language">EN</button>
+      <span class="status-pill"><i></i><span data-i18n="prototype">Bản thử nghiệm</span></span>
+    </div>
+  </header>
+
+  <main id="home" class="shell">
+    <section class="hero">
+      <p class="eyebrow" data-i18n="eyebrow">NASA SPACE APPS CHALLENGE 2026 · CONCEPT PROTOTYPE</p>
+      <h1 data-i18n="heroTitle">Tìm vị trí đáp phù hợp ở cực Nam Mặt Trăng</h1>
+      <p class="hero-copy" data-i18n="heroCopy">Quan sát góc Mặt Trời, khả năng liên lạc với Trái Đất và địa hình tại vị trí khảo sát.</p>
+      <div class="hero-note" data-i18n="heroNote">Đây là sản phẩm độc lập của nhóm, không phải ứng dụng chính thức hay được NASA chứng nhận.</div>
+    </section>
+
+    <section id="navigator" class="section">
+      <div class="section-heading">
+        <div><p class="eyebrow">01 / MISSION VIEW</p><h2 data-i18n="navigatorTitle">Bảng điều hướng địa điểm</h2></div>
+        <span class="run-tag">DEMO SCENARIO · SITE 01</span>
+      </div>
+
+      <div class="dashboard">
+        <aside class="control-panel panel">
+          <h3 data-i18n="controls">Thiết lập khảo sát</h3>
+          <label for="siteSelect" data-i18n="siteLabel">Khu vực khảo sát</label>
+          <select id="siteSelect">
+            <option value="site01">Site 01 — Connecting ridge</option>
+            <option value="site04">Site 04 — Shackleton rim</option>
+            <option value="site07">Site 07 — Peak near Shackleton</option>
+            <option value="site11">Site 11 — de Gerlache rim</option>
+            <option value="site20">Site 20 — Leibnitz beta plateau</option>
+            <option value="site23">Site 23 — Malapert massif</option>
+          </select>
+
+          <label for="dateInput" data-i18n="dateLabel">Thời điểm khảo sát (UTC)</label>
+          <input id="dateInput" type="datetime-local" value="2026-11-14T00:00">
+
+          <label data-i18n="viewLabel">Hiển thị thiên thể</label>
+          <div class="segmented">
+            <button type="button" class="view-btn" data-view="sun" data-i18n="sunOnly">Mặt Trời</button>
+            <button type="button" class="view-btn" data-view="earth" data-i18n="earthOnly">Trái Đất</button>
+            <button type="button" class="view-btn active" data-view="both" data-i18n="both">Cả hai</button>
+          </div>
+          <button id="refreshBtn" class="primary-btn" type="button" data-i18n="update">Cập nhật hiển thị</button>
+          <p class="small-muted" data-i18n="demoWarning">Các marker hiện dùng tọa độ minh họa, chưa phải phép tính SPICE theo thời gian thực.</p>
+        </aside>
+
+        <section class="visual-panel panel">
+          <div class="visual-top">
+            <div><p class="eyebrow" data-i18n="terrainProfile">TERRAIN PROFILE</p><h3 data-i18n="horizonTitle">Đường chân trời tại điểm đáp</h3></div>
+            <span class="coords" id="siteCoordinates">89.0°S · 0.0°E</span>
+          </div>
+          <div class="chart-box"><canvas id="horizonChart" aria-label="Horizon profile chart"></canvas></div>
+          <div class="legend">
+            <span><i class="dot sun"></i><span data-i18n="sun">Mặt Trời</span></span>
+            <span><i class="dot earth"></i><span data-i18n="earth">Trái Đất</span></span>
+            <span><i class="swatch terrain"></i><span data-i18n="terrain">Đường chân trời địa hình</span></span>
+            <span><i class="swatch zero"></i><span data-i18n="zero">Mặt phẳng ngang 0°</span></span>
+          </div>
+          <p class="caption" data-i18n="chartCaption">Biểu đồ minh họa cách đọc góc cao so với địa hình. Không dùng để quyết định hạ cánh.</p>
+        </section>
+      </div>
+
+      <div class="metric-grid">
+        <article class="metric panel"><span class="metric-label"><i class="dot sun"></i><span data-i18n="sunElevation">Góc cao Mặt Trời</span></span><strong id="sunElevation">+12.0°</strong><small id="sunStatus">Demo value</small></article>
+        <article class="metric panel"><span class="metric-label"><i class="dot earth"></i><span data-i18n="earthElevation">Góc cao Trái Đất</span></span><strong id="earthElevation">+8.0°</strong><small id="earthStatus">Demo value</small></article>
+        <article class="metric panel"><span class="metric-label" data-i18n="solarMetric">Chiếu sáng</span><strong>—</strong><small data-i18n="notCalculated">Chưa tính từ dữ liệu NASA</small></article>
+        <article class="metric panel"><span class="metric-label" data-i18n="commMetric">Liên lạc trực tiếp</span><strong>—</strong><small data-i18n="notCalculated">Chưa tính từ dữ liệu NASA</small></article>
+      </div>
+    </section>
+
+    <section id="guide" class="section">
+      <div class="section-heading"><div><p class="eyebrow">02 / HOW TO USE</p><h2 data-i18n="guideTitle">Hướng dẫn sử dụng website</h2></div></div>
+      <div class="guide-grid">
+        <article class="guide-card panel"><span class="step">01</span><h3 data-i18n="guide1Title">Chọn khu vực</h3><p data-i18n="guide1Text">Mở danh sách khu vực và chọn một địa điểm khảo sát ở gần cực Nam. Các tên Site 01, 04, 07, 11, 20 và 23 tương ứng với những vùng có sản phẩm địa hình LOLA do nhóm PGDA tại NASA GSFC công bố.</p></article>
+        <article class="guide-card panel"><span class="step">02</span><h3 data-i18n="guide2Title">Chọn thời điểm</h3><p data-i18n="guide2Text">Chọn ngày giờ UTC để xác định thời điểm muốn khảo sát. Ở phiên bản hiện tại, thời gian chỉ được hiển thị; mô hình chưa tính lại vị trí thiên thể theo thời gian.</p></article>
+        <article class="guide-card panel"><span class="step">03</span><h3 data-i18n="guide3Title">So sánh thiên thể</h3><p data-i18n="guide3Text">Chọn Mặt Trời, Trái Đất hoặc Cả hai. Mặt Trời liên quan đến điều kiện chiếu sáng và tiềm năng cấp điện; Trái Đất liên quan đến khả năng quan sát và duy trì liên lạc trực tiếp.</p></article>
+        <article class="guide-card panel"><span class="step">04</span><h3 data-i18n="guide4Title">Đọc biểu đồ</h3><p data-i18n="guide4Text">Trục ngang biểu diễn phương vị; trục dọc biểu diễn góc cao. Marker nằm cao hơn đường chân trời địa hình nghĩa là thiên thể hình học không bị địa hình che khuất trong mô hình đơn giản.</p></article>
+        <article class="guide-card panel"><span class="step">05</span><h3 data-i18n="guide5Title">Đọc giới hạn</h3><p data-i18n="guide5Text">Góc cao dương không tự động chứng minh có liên lạc vô tuyến hay đủ năng lượng. Cần mô hình đĩa thiên thể, địa hình độ phân giải phù hợp, thời gian, đường truyền và các ràng buộc kỹ thuật khác.</p></article>
+        <article class="guide-card panel"><span class="step">06</span><h3 data-i18n="guide6Title">Kiểm tra nguồn</h3><p data-i18n="guide6Text">Mở phần Nguồn dữ liệu để xem trang NASA/JPL gốc, loại dữ liệu có thể lấy, và cách nhóm dự kiến sử dụng. Không coi số minh họa là kết quả khoa học.</p></article>
+      </div>
+    </section>
+
+    <section id="sources" class="section">
+      <div class="section-heading"><div><p class="eyebrow">03 / DATA PROVENANCE</p><h2 data-i18n="sourcesTitle">Nguồn dữ liệu & tài liệu tham khảo</h2></div></div>
+      <p class="section-intro" data-i18n="sourcesIntro">Các nguồn dưới đây là tài liệu gốc để phát triển phiên bản khoa học. Bản demo hiện chưa tải hay xử lý trực tiếp các raster/ephemeris này.</p>
+      <div class="source-list">
+        <article class="source-card panel">
+          <div class="source-kind">NASA · OFFICIAL CHALLENGE</div>
+          <h3>NASA Space Apps Challenge 2026 — Lunar Landing Site Navigator</h3>
+          <p data-i18n="sourceChallenge">Đề bài yêu cầu xây dựng công cụ trực quan giúp so sánh địa điểm và thời gian, hiển thị vị trí Mặt Trời/Trái Đất so với chân trời để đánh giá tiềm năng điện mặt trời và cửa sổ liên lạc trực tiếp với Trái Đất.</p>
+          <a href="https://www.spaceappschallenge.org/2026/challenges/lunar-landing-site-navigator/" target="_blank" rel="noopener">Mở đề bài chính thức ↗</a>
+        </article>
+        <article class="source-card panel">
+          <div class="source-kind">NASA GSFC · LOLA / DEM</div>
+          <h3>High-Resolution LOLA Topography for Lunar South Pole Sites</h3>
+          <p data-i18n="sourceLola">Bộ dữ liệu địa hình độ phân giải cao từ máy đo cao laser LOLA trên Lunar Reconnaissance Orbiter. Trang cung cấp DEM, bản đồ độ dốc và ước lượng độ bất định cho các khu vực cực Nam.</p>
+          <a href="https://pgda.gsfc.nasa.gov/products/78" target="_blank" rel="noopener">Trang sản phẩm NASA PGDA ↗</a>
+          <a href="https://pgda.gsfc.nasa.gov/data/LOLA_5mpp/" target="_blank" rel="noopener">Tệp LOLA 5 m/pixel ↗</a>
+        </article>
+        <article class="source-card panel">
+          <div class="source-kind">NASA GSFC · ILLUMINATION</div>
+          <h3>Lunar Polar Illumination</h3>
+          <p data-i18n="sourceIllum">Tài liệu mô tả cách dùng dữ liệu LOLA để mô hình hóa chiếu sáng vùng cực trong thời gian dài, đồng thời cung cấp sản phẩm về chiếu sáng Mặt Trời và khả năng nhìn thấy Trái Đất.</p>
+          <a href="https://pgda.gsfc.nasa.gov/products/69" target="_blank" rel="noopener">NASA PGDA — Lunar Polar Illumination ↗</a>
+        </article>
+        <article class="source-card panel">
+          <div class="source-kind">NASA JPL · GEOMETRY / EPHEMERIS</div>
+          <h3>NAIF SPICE — Observation Geometry System</h3>
+          <p data-i18n="sourceSpice">SPICE cung cấp dữ liệu phụ trợ và công cụ để tính hình học quan sát như vị trí, góc chiếu sáng và sự kiện thiên thể. Đây là hướng tích hợp cho tính toán vị trí Mặt Trời/Trái Đất theo thời gian.</p>
+          <a href="https://naif.jpl.nasa.gov/naif/" target="_blank" rel="noopener">NASA/JPL NAIF SPICE ↗</a>
+        </article>
+        <article class="source-card panel">
+          <div class="source-kind">NASA · MISSION CONTEXT</div>
+          <h3>The Lunar South Pole Region</h3>
+          <p data-i18n="sourceSouthPole">NASA giải thích các thách thức ở cực Nam: địa hình gồ ghề, Mặt Trời thấp sát chân trời, vùng tối vĩnh viễn, nhiệt độ cực đoan và ảnh hưởng của địa hình đến chiếu sáng cũng như hoạt động bề mặt.</p>
+          <a href="https://www.nasa.gov/reference/moonbase-environment/" target="_blank" rel="noopener">NASA — Moonbase Environment ↗</a>
+        </article>
+        <article class="source-card panel">
+          <div class="source-kind">NASA SCIENCE · LRO INSTRUMENTS</div>
+          <h3>LRO Spacecraft & Instruments</h3>
+          <p data-i18n="sourceLro">Giới thiệu các thiết bị LRO: LOLA đo địa hình/độ dốc, LROC chụp ảnh độ phân giải cao hỗ trợ nhận diện địa hình, tài nguyên và nguy cơ tại các khu vực hạ cánh.</p>
+          <a href="https://science.nasa.gov/mission/lro/spacecraft-and-instruments/" target="_blank" rel="noopener">NASA Science — LRO instruments ↗</a>
+        </article>
+      </div>
+      <div class="method-note panel">
+        <h3 data-i18n="methodTitle">Minh bạch phương pháp</h3>
+        <p data-i18n="methodText">Trong bản hiện tại, biểu đồ và góc cao là dữ liệu giả lập viết trong static/js/app.js để kiểm tra thao tác giao diện. Nguồn NASA ở trên là nguồn tham khảo được ghi rõ, không có nghĩa ứng dụng đã tải, xử lý hoặc xác thực dữ liệu đó. Bước tiếp theo là nạp DEM LOLA/GeoTIFF, chọn hệ tọa độ và mốc thời gian nhất quán, sau đó tính hình học bằng SPICE hoặc quy trình tương đương và kiểm chứng kết quả.</p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>SAE1-lunarnavigator</span>
+      <span data-i18n="footerText">Prototype độc lập · Nguồn khoa học được ghi công tại mục Data Provenance</span>
+    </footer>
+  </main>
+</body>
+</html>
